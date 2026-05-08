@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>昆蟲的成長變化</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            padding: 30px;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .section-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .options-pool {
+            display: flex;
+            gap: 10px;
+            min-height: 50px;
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: #fafafa;
+            border-radius: 8px;
+        }
+
+        .drop-area {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        /* 拖曳物件的樣式 */
+        .drag-item {
+            background-color: #4CAF50;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 6px;
+            cursor: grab;
+            font-weight: bold;
+            user-select: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            transition: transform 0.1s;
+        }
+        
+        .drag-item:active {
+            cursor: grabbing;
+            transform: scale(0.95);
+        }
+
+        /* 放置區的樣式 */
+        .drop-zone {
+            width: 100px;
+            height: 45px;
+            border: 2px dashed #aaa;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: white;
+            transition: all 0.3s ease;
+        }
+
+        .drop-zone.drag-over {
+            background-color: #e8f5e9;
+            border-color: #4CAF50;
+        }
+
+        /* 正確與錯誤標示 */
+        .drop-zone.correct {
+            border: 2px solid #4CAF50;
+            background-color: #e8f5e9;
+        }
+        .drop-zone.incorrect {
+            border: 2px solid #F44336;
+            background-color: #ffebee;
+        }
+
+        /* 按鈕樣式 */
+        .btn {
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn:hover { background-color: #1976D2; }
+        
+        .submit-btn {
+            background-color: #2196F3;
+            font-size: 1.1em;
+            padding: 12px 30px;
+            margin-top: 10px;
+            border-radius: 8px;
+        }
+
+        #score-display {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #d32f2f;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .part3-row {
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🐛 昆蟲的成長變化</h1>
+
+    <div class="card">
+        <div class="section-title">一、完全變態</div>
+        <div class="options-pool" id="pool-1" ondragover="allowDrop(event)" ondrop="dropToPool(event, 'pool-1')">
+            <div class="drag-item" draggable="true" id="item1-1" ondragstart="drag(event)">卵</div>
+            <div class="drag-item" draggable="true" id="item1-2" ondragstart="drag(event)">幼蟲</div>
+            <div class="drag-item" draggable="true" id="item1-3" ondragstart="drag(event)">蛹</div>
+            <div class="drag-item" draggable="true" id="item1-4" ondragstart="drag(event)">成蟲</div>
+        </div>
+        <div class="drop-area">
+            <div class="drop-zone exact-match q1-zone" data-expected="卵" ondragover="allowDrop(event)" ondrop="drop(event)" ondragenter="dragEnter(event)" ondragleave="dragLeave(event)"></div> ➜
+            <div class="drop-zone exact-match q1-zone" data-expected="幼蟲" ondragover="allowDrop(event)" ondrop="drop(event)" ondragenter="dragEnter(event)" ondragleave="dragLeave(event)"></div> ➜
+            <div class="drop-zone exact-match q1-zone" data-expected="蛹" ondragover="allowDrop(event)" ondrop="drop(event)" ondragenter="dragEnter(event)" ondragleave="dragLeave(event)"></div> ➜
+            <div class="drop-zone exact-match q1-zone" data-expected="成蟲" ondragover="allowDrop(event)" ondrop="drop(event)" ondragenter="dragEnter(event)" ondragleave="dragLeave(event)"></div>
+        </div>
+        <button class="btn" onclick="resetQuestion(1)">🔄 重新作答</button>
+    </div>
+
+    <div class="card">
+        <div class="section-title">二、不完全變態</div>
+        <div class="options-pool" id="pool-2" ondragover="allowDrop(event)" ondrop="dropToPool(event, 'pool-2')">
+            <div class="drag-item" draggable="true" id="item2-1" ondragstart="drag(event)">卵</div>
+            <div class="drag-item" draggable="true" id="item2-2" ondragstart="drag(event)">若蟲</div>
+            <div class="drag-item" draggable="true" id="item2-3" ondragstart="drag(event)">成蟲</div>
+        </div>
+        <div class="drop-area">
+            <div class="drop-zone exact-match q2-zone" data-expected="卵" ondragover="allowDrop(event)" ondrop="drop(event)" ondragenter="dragEnter(event)" ondragleave="dragLeave(event)"></div> ➜
+            <div class="drop-zone exact-match q2-zone" data-expected="若蟲" ondragover="allowDrop(event)" ondrop="drop(event)" ondragenter="dragEnter(event)" ondragleave="dragLeave(event)"></div> ➜
+            <div class="drop-zone exact-match q2-zone" data-expected="成蟲" ondragover="allowDrop(event)" ondrop="drop(event)" ondragenter="dragEnter(event)" ondragleave="dragLeave(event)"></div>
+        </div>
+        <button class="btn" onclick="resetQuestion(2)">🔄 重新作答</button>
+    </div>
+
+    <div class="card">
+        <div class="section-title">三、判斷題</div>
+        
+        <div class="part3-row">
+            <div>有蛹期：</div>
+            <div class="drop-area" style="margin-bottom: 5px; margin-top: 10px;">
+                <div class="drop-zone category-match q3-zone" data-expected-category="有蛹" ondragover="allowDrop(event)" ondrop="drop(event)" ondragenter="dragEnter(event)" ondragleave="dragLeave(event)"></div>
+                <div class="drop-zone category-match q3-zone" data-expected-category="有蛹" ondragover="allowDrop(event)" ondrop="drop(event)" ondragenter="dragEnter(event)" ondragleave="dragLeave(event)"></div>
+            </div>
+        </div>
+
+        <div class="part3-row">
+            <div>沒有蛹期：</div>
+            <div class="drop-area" style="margin-bottom: 5px; margin-top: 10px;">
+                <div class="drop-zone category-match q3-zone" data-expected-category="無蛹" ondragover="allowDrop(event)" ondrop="drop(event)" ondragenter="dragEnter(event)" ondragleave="dragLeave(event)"></div>
+                <div class="drop-zone category-match q3-zone" data-expected-category="無蛹" ondragover="allowDrop(event)" ondrop="drop(event)" ondragenter="dragEnter(event)" ondragleave="dragLeave(event)"></div>
+            </div>
+        </div>
+
+        <div class="options-pool" id="pool-3" ondragover="allowDrop(event)" ondrop="dropToPool(event, 'pool-3')">
+            <div class="drag-item" draggable="true" id="item3-1" data-category="有蛹" ondragstart="drag(event)">蝴蝶</div>
+            <div class="drag-item" draggable="true" id="item3-2" data-category="無蛹" ondragstart="drag(event)">蟋蟀</div>
+            <div class="drag-item" draggable="true" id="item3-3" data-category="無蛹" ondragstart="drag(event)">竹節蟲</div>
+            <div class="drag-item" draggable="true" id="item3-4" data-category="有蛹" ondragstart="drag(event)">獨角仙</div>
+        </div>
+        <button class="btn" onclick="resetQuestion(3)">🔄 重新作答</button>
+    </div>
+
+    <button class="btn submit-btn" onclick="checkAllAnswers()">✔️ 檢查答案</button>
+    <div id="score-display"></div>
+
+    <script>
+        // 頁面載入時，將所有選項打亂隨機排列
+        window.onload = function() {
+            shufflePool('pool-1');
+            shufflePool('pool-2');
+            shufflePool('pool-3');
+        };
+
+        function shufflePool(poolId) {
+            const pool = document.getElementById(poolId);
+            for (let i = pool.children.length; i >= 0; i--) {
+                pool.appendChild(pool.children[Math.random() * i | 0]);
+            }
+        }
+
+        // --- 拖拉功能 (Drag and Drop) ---
+        function allowDrop(ev) {
+            ev.preventDefault();
+        }
+
+        function dragEnter(ev) {
+            if(ev.target.classList.contains('drop-zone')) {
+                ev.target.classList.add('drag-over');
+            }
+        }
+
+        function dragLeave(ev) {
+            if(ev.target.classList.contains('drop-zone')) {
+                ev.target.classList.remove('drag-over');
+            }
+        }
+
+        function drag(ev) {
+            ev.dataTransfer.setData("text", ev.target.id);
+        }
+
+        function drop(ev) {
+            ev.preventDefault();
+            let target = ev.target;
+            
+            // 確保放置目標是 drop-zone 本身
+            if (!target.classList.contains('drop-zone')) {
+                target = target.closest('.drop-zone');
+            }
+
+            if (target) {
+                target.classList.remove('drag-over');
+                // 如果格子裡已經有東西，先把舊的東西放回原本的選項池
+                if (target.children.length > 0) {
+                    const existingItem = target.children[0];
+                    const poolId = getPoolIdByItemId(existingItem.id);
+                    document.getElementById(poolId).appendChild(existingItem);
+                }
+                
+                var data = ev.dataTransfer.getData("text");
+                target.appendChild(document.getElementById(data));
+                
+                // 移除正誤顏色標記 (重新作答該格時重置)
+                target.classList.remove('correct', 'incorrect');
+            }
+        }
+
+        function dropToPool(ev, poolId) {
+            ev.preventDefault();
+            var data = ev.dataTransfer.getData("text");
+            const draggedElement = document.getElementById(data);
+            
+            // 確保只能放回自己的選項池
+            if (getPoolIdByItemId(draggedElement.id) === poolId) {
+                document.getElementById(poolId).appendChild(draggedElement);
+            }
+        }
+
+        function getPoolIdByItemId(itemId) {
+            if (itemId.startsWith('item1')) return 'pool-1';
+            if (itemId.startsWith('item2')) return 'pool-2';
+            if (itemId.startsWith('item3')) return 'pool-3';
+        }
+
+        // --- 重置作答功能 ---
+        function resetQuestion(qNum) {
+            const pool = document.getElementById(`pool-${qNum}`);
+            const zones = document.querySelectorAll(`.q${qNum}-zone`);
+            
+            zones.forEach(zone => {
+                zone.classList.remove('correct', 'incorrect');
+                if (zone.children.length > 0) {
+                    pool.appendChild(zone.children[0]);
+                }
+            });
+            // 重置後再次打亂
+            shufflePool(`pool-${qNum}`);
+            document.getElementById('score-display').innerHTML = "";
+        }
+
+        // --- 檢查答案與計分 ---
+        function checkAllAnswers() {
+            let score = 0;
+            const totalScore = 11; // 4 + 3 + 4 = 11個空格
+
+            // 清除之前的正誤標示
+            document.querySelectorAll('.drop-zone').forEach(zone => {
+                zone.classList.remove('correct', 'incorrect');
+            });
+
+            // 檢查第一題與第二題 (需精準對應特定文字順序)
+            document.querySelectorAll('.exact-match').forEach(zone => {
+                const expected = zone.getAttribute('data-expected');
+                if (zone.children.length > 0) {
+                    const actualText = zone.children[0].innerText.trim();
+                    if (actualText === expected) {
+                        zone.classList.add('correct');
+                        score++;
+                    } else {
+                        zone.classList.add('incorrect');
+                    }
+                }
+            });
+
+            // 檢查第三題 (只要類別對即可，如：有蛹期放蝴蝶或獨角仙皆可)
+            document.querySelectorAll('.category-match').forEach(zone => {
+                const expectedCategory = zone.getAttribute('data-expected-category');
+                if (zone.children.length > 0) {
+                    const actualCategory = zone.children[0].getAttribute('data-category');
+                    if (actualCategory === expectedCategory) {
+                        zone.classList.add('correct');
+                        score++; // 第三題對一個算一分
+                    } else {
+                        zone.classList.add('incorrect');
+                    }
+                }
+            });
+
+            // 顯示最終總分
+            document.getElementById('score-display').innerHTML = `🌟 總得分：${score} / ${totalScore} 分`;
+        }
+    </script>
+</body>
+</html>
